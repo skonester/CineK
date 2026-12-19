@@ -1,9 +1,16 @@
+@file:androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
+
 package me.xdan.aperture.ui.screen.player
 
 import android.app.Application
 import android.content.Intent
 import android.content.pm.PackageInfo
+import android.graphics.Rect
 import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import androidx.media3.ui.PlayerView
+import androidx.media3.ui.R as UiR
 import androidx.test.core.app.ApplicationProvider
 import me.xdan.aperture.domain.model.LivePlayerApp
 import me.xdan.aperture.domain.model.StreamPictureSize
@@ -140,6 +147,40 @@ class StreamPlayerControlsTest {
         assertTrue(budget.tryAcquire(125_000))
         budget.reset()
         assertTrue(budget.tryAcquire(126_000))
+    }
+
+    @Test
+    fun subtitlesComeBeforeSettingsOnPhonesAndControlsClearTheNavigationBar() {
+        val context = ApplicationProvider.getApplicationContext<Application>()
+        fun buttonPositions(view: PlayerView): Pair<Int, Int> {
+            val row = view.findViewById<ViewGroup>(UiR.id.exo_basic_controls)
+            return row.indexOfChild(row.findViewById(UiR.id.exo_subtitle)) to
+                row.indexOfChild(row.findViewById(UiR.id.exo_settings))
+        }
+
+        val phone = PlayerView(context).apply { arrangeControllerButtons(isTv = false) }
+        assertEquals(0 to 1, buttonPositions(phone))
+
+        // TV keeps settings first, with subtitles in their usual place after it.
+        val tv = PlayerView(context).apply { arrangeControllerButtons(isTv = true) }
+        val (subtitles, settings) = buttonPositions(tv)
+        assertEquals(0, settings)
+        assertTrue(subtitles > settings)
+
+        // Landscape with the three navigation buttons down the right side.
+        phone.padController(left = 0, right = 144, bottom = 0)
+        // The controller stays hidden until there is a player, and hidden views aren't measured.
+        phone.findViewById<View>(UiR.id.exo_controller).visibility = View.VISIBLE
+        phone.measure(
+            View.MeasureSpec.makeMeasureSpec(2400, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY)
+        )
+        phone.layout(0, 0, 2400, 1080)
+        val row = phone.findViewById<View>(UiR.id.exo_basic_controls)
+        val bounds = Rect(0, 0, row.width, row.height)
+        phone.offsetDescendantRectToMyCoords(row, bounds)
+        assertTrue(bounds.width() > 0)
+        assertTrue("controls end at ${bounds.right}", bounds.right <= 2400 - 144)
     }
 
     @Test

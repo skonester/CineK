@@ -5,6 +5,7 @@ package me.xdan.aperture.ui.screen.player
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.net.Uri
 import android.provider.Settings
@@ -34,10 +35,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -60,6 +63,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -371,6 +376,16 @@ fun MediaQueuePlayer(
         player.play()
     }
 
+    // The video runs under the system's navigation buttons, but the controls have to stay
+    // clear of them. In landscape they sit at the side. Gesture navigation has no buttons,
+    // so it adds nothing here.
+    val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
+    val navigationButtons = WindowInsets.tappableElement
+    val navigationLeft = navigationButtons.getLeft(density, layoutDirection)
+    val navigationRight = navigationButtons.getRight(density, layoutDirection)
+    val navigationBottom = navigationButtons.getBottom(density)
+
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         AndroidView(
             factory = { viewContext ->
@@ -428,9 +443,7 @@ fun MediaQueuePlayer(
                             Toast.makeText(viewContext, "No other video app can open this", Toast.LENGTH_LONG).show()
                         }
                     }
-                    // On phones the navigation bar covers the right end of the controls,
-                    // where the settings button usually sits, so it goes first instead.
-                    moveControllerButtonToStart(androidx.media3.ui.R.id.exo_settings)
+                    arrangeControllerButtons(isTv = viewContext.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK))
                     setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { visibility ->
                         controlsVisible = visibility == View.VISIBLE
                     })
@@ -443,6 +456,7 @@ fun MediaQueuePlayer(
             update = { view ->
                 view.resizeMode = settings.pictureSize.resizeMode
                 swipe.enabled = settings.swipeGestures
+                view.padController(left = navigationLeft, right = navigationRight, bottom = navigationBottom)
             },
             modifier = Modifier.fillMaxSize()
         )
@@ -596,6 +610,17 @@ private fun PlayerView.addControllerButton(icon: Int, description: String, onCli
     val params = reference?.layoutParams?.let { ViewGroup.LayoutParams(it) }
         ?: ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
     controls.addView(button, 0, params)
+}
+
+/** Puts settings first in the button row and, except on TV, subtitles to the left of it. */
+internal fun PlayerView.arrangeControllerButtons(isTv: Boolean) {
+    moveControllerButtonToStart(androidx.media3.ui.R.id.exo_settings)
+    if (!isTv) moveControllerButtonToStart(androidx.media3.ui.R.id.exo_subtitle)
+}
+
+/** Insets the controls, but not the video, by the given pixels. */
+internal fun PlayerView.padController(left: Int, right: Int, bottom: Int) {
+    findViewById<View>(androidx.media3.ui.R.id.exo_controller)?.setPadding(left, 0, right, bottom)
 }
 
 /** Moves one of the controller's own buttons to the start of its button row. */

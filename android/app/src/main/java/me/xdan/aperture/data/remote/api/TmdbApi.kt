@@ -57,6 +57,16 @@ interface TmdbApi {
         @Query("include_adult") includeAdult: Boolean = false
     ): TmdbPage
 
+    /** Finds titles by name, most relevant first. [type] is "movie" or "tv". */
+    @GET("search/{type}")
+    suspend fun searchTitles(
+        @Path("type") type: String,
+        @Query("query") query: String,
+        @Query("api_key") apiKey: String,
+        @Query("page") page: Int,
+        @Query("include_adult") includeAdult: Boolean = false
+    ): TmdbPage
+
     @GET("genre/{type}/list")
     suspend fun genres(@Path("type") type: String, @Query("api_key") apiKey: String): TmdbGenreList
 

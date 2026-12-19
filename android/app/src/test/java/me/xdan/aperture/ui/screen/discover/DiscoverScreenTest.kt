@@ -46,6 +46,7 @@ class DiscoverScreenTest {
     private val remote = RemoteMediaRepository(db.remoteMediaDao())
     private val models = ViewModelStore()
     private val requests = mutableListOf<SourceQuery>()
+    private val tmdb = DiscoverTest.FakeTmdb()
     private var played: String? = null
     private val visible = mutableStateOf(true)
     private lateinit var sources: RemoteSourcesViewModel
@@ -65,7 +66,7 @@ class DiscoverScreenTest {
         val library = Proxy.newProxyInstance(MediaRepository::class.java.classLoader, arrayOf(MediaRepository::class.java)) { _, method, _ ->
             if (method.name == "getAllMedia") flowOf(emptyList<MediaEntity>()) else error("Unexpected library call: ${method.name}")
         } as MediaRepository
-        val discover = DiscoverViewModel(DiscoverRepository(DiscoverTest.FakeTmdb(), "fixture", LocalDate::now), library)
+        val discover = DiscoverViewModel(DiscoverRepository(tmdb, "fixture", LocalDate::now), library)
         sources = RemoteSourcesViewModel(remote, lookup)
         models.put("discover", discover); models.put("sources", sources)
         compose.setContent {
@@ -92,7 +93,7 @@ class DiscoverScreenTest {
             assertTrue(requests.all { it.tmdbId == 11 && it.title == "Movie 1" && it.year == 1999 && it.type == SourceMediaType.MOVIE })
             assertNotNull(played)
         }
-        compose.onAllNodes(hasSetTextAction()).assertCountEquals(0)
+        compose.onAllNodes(hasSetTextAction() and hasAnyAncestor(isDialog())).assertCountEquals(0)
         val bitmap = compose.onNodeWithTag("discover-title-dialog").captureToImage().asAndroidBitmap()
         val target = java.io.File("build/remote-ui/discover-sources.png").apply { parentFile?.mkdirs() }
         target.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
@@ -116,7 +117,51 @@ class DiscoverScreenTest {
             assertEquals(3, requests.size)
             assertTrue(requests.all { it.tmdbId == 5 && it.season == 2 && it.episode == 2 && it.type == SourceMediaType.SHOW })
         }
-        compose.onAllNodes(hasSetTextAction()).assertCountEquals(0)
+        compose.onAllNodes(hasSetTextAction() and hasAnyAncestor(isDialog())).assertCountEquals(0)
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun searchingReplacesBrowsingUntilCleared() {
+        show()
+        compose.onNodeWithText("2010s", useUnmergedTree = true).assertExists()
+        // Letters typed together make one search, once typing pauses.
+        compose.onNodeWithTag("discover-search").performTextInput("the mat")
+        compose.onNodeWithTag("discover-search").performTextInput("rix")
+        waitForText("The Matrix")
+        assertEquals(listOf("the matrix"), tmdb.searchCalls.map { it["query"] })
+        compose.onNodeWithContentDescription("The Matrix").assertExists()
+        compose.onNodeWithContentDescription("Movie 1").assertDoesNotExist()
+        compose.onNodeWithText("2010s", useUnmergedTree = true).assertDoesNotExist()
+        val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+        val target = java.io.File("build/remote-ui/discover-search.png").apply { parentFile?.mkdirs() }
+        target.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+
+        // Nothing under Shows, so it offers the other type.
+        compose.onNodeWithText("Shows", useUnmergedTree = true).performClick()
+        compose.onNodeWithText("No shows found").assertExists()
+        compose.onNodeWithText("Search movies instead").performClick()
+        compose.onNodeWithContentDescription("The Matrix").assertExists()
+
+        compose.onNodeWithContentDescription("Clear search", useUnmergedTree = true).performClick()
+        compose.onNodeWithContentDescription("Movie 1").assertExists()
+        compose.onNodeWithText("2010s", useUnmergedTree = true).assertExists()
+    }
+
+    @Test fun aRemoteCanReachTheSearchBoxAndLeaveItForTheResults() {
+        show()
+        compose.onNodeWithTag("discover-search").requestFocus()
+        compose.onNodeWithTag("discover-search").performTextInput("the matrix")
+        compose.onNodeWithTag("discover-search").performImeAction()
+        compose.waitForIdle()
+        assertEquals(listOf("the matrix"), tmdb.searchCalls.map { it["query"] })
+        compose.onNodeWithTag("discover-search").assertIsFocused().performKeyInput { pressKey(Key.DirectionDown) }
+        compose.onNodeWithTag("discover-search").assertIsNotFocused()
+    }
+
+    private fun waitForText(text: String) = compose.waitUntil(5_000) {
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(100))
+        compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
     }
 
     @Test fun returningFromPlaybackKeepsTheSourceAndResumesTheSameTmdbTitle() {

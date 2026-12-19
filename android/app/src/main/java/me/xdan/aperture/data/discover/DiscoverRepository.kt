@@ -5,6 +5,7 @@ import kotlinx.coroutines.sync.withLock
 import me.xdan.aperture.BuildConfig
 import me.xdan.aperture.data.remote.api.TmdbApi
 import me.xdan.aperture.data.remote.dto.TmdbDetails
+import me.xdan.aperture.data.remote.dto.TmdbPage
 import me.xdan.aperture.data.remote.dto.TmdbResult
 import me.xdan.aperture.data.remoteplayback.RemoteMediaRequest
 import me.xdan.aperture.data.sources.SourceMediaType
@@ -35,11 +36,13 @@ enum class DiscoverPeriod(val label: String, val from: String?, val to: String?)
     OLDER("Before 1980", null, "1979-12-31")
 }
 
+/** With a [query] this is a search of the whole [type], and the other options don't apply. */
 data class DiscoverFilter(
     val type: DiscoverType = DiscoverType.MOVIES,
     val sort: DiscoverSort = DiscoverSort.POPULAR,
     val genreId: Int? = null,
-    val period: DiscoverPeriod = DiscoverPeriod.ANY
+    val period: DiscoverPeriod = DiscoverPeriod.ANY,
+    val query: String = ""
 )
 
 data class DiscoverGenre(val id: Int, val name: String)
@@ -117,6 +120,9 @@ class DiscoverRepository(
 
     suspend fun page(filter: DiscoverFilter, page: Int): DiscoverPage {
         val key = key()
+        if (filter.query.isNotBlank()) {
+            return api.searchTitles(filter.type.tmdbPath, filter.query, key, page).toPage(filter.type)
+        }
         // Newest means already released: TMDB also lists titles with future dates.
         val todayText = today().toString()
         val to = if (filter.sort == DiscoverSort.NEWEST) minOf(filter.period.to ?: todayText, todayText) else filter.period.to
@@ -135,13 +141,15 @@ class DiscoverRepository(
                 key, page, sortKey(filter), filter.genreId, filter.period.from, to, minimumVotes
             )
         }
-        return DiscoverPage(
-            titles = response.results.mapNotNull { it.toTitle(filter.type) },
-            page = response.page,
-            // TMDB serves at most 500 pages.
-            totalPages = response.totalPages.coerceAtMost(500)
-        )
+        return response.toPage(filter.type)
     }
+
+    private fun TmdbPage.toPage(type: DiscoverType) = DiscoverPage(
+        titles = results.mapNotNull { it.toTitle(type) },
+        page = page,
+        // TMDB serves at most 500 pages.
+        totalPages = totalPages.coerceAtMost(500)
+    )
 
     suspend fun details(type: DiscoverType, tmdbId: Int): DiscoverDetails {
         lock.withLock { detailsCache[type to tmdbId] }?.let { return it }

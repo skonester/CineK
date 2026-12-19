@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -32,6 +33,8 @@ import javax.inject.Inject
 
 data class DiscoverUiState(
     val filter: DiscoverFilter = DiscoverFilter(),
+    /** The search box's text; it reaches [filter] once typing pauses. */
+    val query: String = "",
     val genres: List<DiscoverGenre> = emptyList(),
     val titles: List<DiscoverTitle> = emptyList(),
     val loading: Boolean = false,
@@ -75,6 +78,7 @@ class DiscoverViewModel @Inject constructor(
 
     private var nextPage = 1
     private var pageJob: Job? = null
+    private var queryJob: Job? = null
     private var detailsJob: Job? = null
     private var seasonJob: Job? = null
     // Bumped by every new filter, so a slow page for an old one is dropped.
@@ -94,6 +98,23 @@ class DiscoverViewModel @Inject constructor(
     fun setGenre(genreId: Int?) = applyFilter(_ui.value.filter.copy(genreId = genreId))
 
     fun setPeriod(period: DiscoverPeriod) = applyFilter(_ui.value.filter.copy(period = period))
+
+    /** Searches once typing pauses, and goes back to browsing straight away when cleared. */
+    fun setQuery(query: String) {
+        _ui.update { it.copy(query = query) }
+        queryJob?.cancel()
+        if (query.isBlank()) submitQuery()
+        else queryJob = viewModelScope.launch {
+            delay(SearchDelayMs)
+            applyFilter(_ui.value.filter.copy(query = query.trim()))
+        }
+    }
+
+    /** Searches now, for the keyboard's search key. */
+    fun submitQuery() {
+        queryJob?.cancel()
+        applyFilter(_ui.value.filter.copy(query = _ui.value.query.trim()))
+    }
 
     private fun applyFilter(filter: DiscoverFilter, newGenres: Boolean = false) {
         if (filter == _ui.value.filter && !newGenres) return
@@ -203,5 +224,9 @@ class DiscoverViewModel @Inject constructor(
         error is HttpException && error.code() == 429 -> "TMDB is busy. Try again in a moment."
         error is IOException -> "CineK couldn't reach TMDB. Check the connection."
         else -> "Discover couldn't load this page."
+    }
+
+    private companion object {
+        const val SearchDelayMs = 400L
     }
 }

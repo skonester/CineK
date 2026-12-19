@@ -2,6 +2,7 @@ package me.xdan.aperture.ui.screen.discover
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -29,11 +30,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -49,16 +55,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -146,12 +162,25 @@ fun DiscoverScreen(
     }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 20.dp)) {
-        Text("Discover", style = MaterialTheme.typography.headlineLarge)
-        Text(
-            "Choose a movie or show to find sources. Select an episode for shows.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.weight(1f)) {
+                Text("Discover", style = MaterialTheme.typography.headlineLarge)
+                Text(
+                    "Choose a movie or show to find sources. Select an episode for shows.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (ui.available) DiscoverSearchBox(
+                query = ui.query,
+                type = ui.filter.type,
+                onQueryChange = viewModel::setQuery,
+                onSearch = viewModel::submitQuery,
+                // The clear button goes away with the text, so a remote needs somewhere to land.
+                onCleared = { runCatching { contentEntryFocusRequester.requestFocus() } },
+                modifier = Modifier.weight(1f)
+            )
+        }
         if (!ui.available) {
             DiscoverMessage(
                 "Discover needs TMDB",
@@ -162,6 +191,8 @@ fun DiscoverScreen(
             return
         }
 
+        // TMDB can't sort or filter a search, so only the movie or show choice stays.
+        val searching = ui.filter.query.isNotEmpty()
         Spacer(Modifier.height(12.dp))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
             items(DiscoverType.entries, key = { "type-$it" }) { type ->
@@ -175,18 +206,20 @@ fun DiscoverScreen(
                     } else Modifier
                 )
             }
-            item(key = "divider") { Spacer(Modifier.width(12.dp)) }
-            items(DiscoverSort.entries, key = { "sort-$it" }) { sort ->
-                FilterChip(sort.label, ui.filter.sort == sort, { viewModel.setSort(sort) })
+            if (!searching) {
+                item(key = "divider") { Spacer(Modifier.width(12.dp)) }
+                items(DiscoverSort.entries, key = { "sort-$it" }) { sort ->
+                    FilterChip(sort.label, ui.filter.sort == sort, { viewModel.setSort(sort) })
+                }
             }
         }
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
+        if (!searching) LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
             items(DiscoverPeriod.entries, key = { it.name }) { period ->
                 FilterChip(period.label, ui.filter.period == period, { viewModel.setPeriod(period) },
                     modifier = if (period == DiscoverPeriod.entries.first()) leftEdge else Modifier)
             }
         }
-        if (ui.genres.isNotEmpty()) {
+        if (!searching && ui.genres.isNotEmpty()) {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
                 item(key = "any") { FilterChip("Any genre", ui.filter.genreId == null, { viewModel.setGenre(null) }, leftEdge) }
                 items(ui.genres, key = { it.id }) { genre ->
@@ -202,6 +235,18 @@ fun DiscoverScreen(
             }
             ui.titles.isEmpty() && ui.error != null -> DiscoverMessage("Couldn't load Discover", ui.error.orEmpty(),
                 action = "Try again", onAction = viewModel::retry)
+            ui.titles.isEmpty() && searching -> {
+                val other = DiscoverType.entries.first { it != ui.filter.type }
+                DiscoverMessage(
+                    "No ${ui.filter.type.label.lowercase()} found",
+                    "Nothing on TMDB matches \"${ui.filter.query}\".",
+                    action = "Search ${other.label.lowercase()} instead",
+                    onAction = {
+                        viewModel.setType(other)
+                        runCatching { contentEntryFocusRequester.requestFocus() }
+                    }
+                )
+            }
             ui.titles.isEmpty() -> DiscoverMessage("Nothing here", "No titles match these filters. Try another genre or decade.")
             else -> LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 132.dp),
@@ -212,7 +257,7 @@ fun DiscoverScreen(
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 val recent = history.filter { it.lastUpdated > 0 }.take(20)
-                if (recent.isNotEmpty()) item(key = "recent", span = { GridItemSpan(maxLineSpan) }) {
+                if (!searching && recent.isNotEmpty()) item(key = "recent", span = { GridItemSpan(maxLineSpan) }) {
                     RemoteHistoryRow(recent, onOpenSaved)
                 }
                 items(ui.titles, key = { "${it.type}-${it.tmdbId}" }) { title ->
@@ -234,7 +279,7 @@ fun DiscoverScreen(
                                 Spacer(Modifier.width(12.dp))
                                 OutlinedButton(onClick = viewModel::retry) { Text("Try again") }
                             }
-                            !ui.hasMore -> Text("That's everything for these filters.",
+                            !ui.hasMore -> Text(if (searching) "That's everything for this search." else "That's everything for these filters.",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
@@ -268,6 +313,74 @@ fun DiscoverScreen(
                 runCatching { (cardRequesters[openedFromId] ?: contentEntryFocusRequester).requestFocus() }
             }
         )
+    }
+}
+
+@Composable
+private fun DiscoverSearchBox(
+    query: String,
+    type: DiscoverType,
+    onQueryChange: (String) -> Unit,
+    onSearch: () -> Unit,
+    onCleared: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+    var focused by remember { mutableStateOf(false) }
+    val primary = MaterialTheme.colorScheme.primary
+    Row(
+        modifier
+            .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
+            .border(2.dp, if (focused) primary else Color.Transparent, CircleShape)
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp).alpha(0.72f))
+        Spacer(Modifier.width(10.dp))
+        BasicTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            singleLine = true,
+            textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+            cursorBrush = SolidColor(primary),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { onSearch(); keyboard?.hide() }),
+            modifier = Modifier.weight(1f).testTag("discover-search").onFocusChanged { focused = it.isFocused }
+                // Text fields only let a physical D-pad out, which leaves app and other virtual remotes stuck.
+                .onPreviewKeyEvent { event ->
+                    if (event.key != Key.DirectionDown) return@onPreviewKeyEvent false
+                    if (event.type == KeyEventType.KeyDown) focusManager.moveFocus(FocusDirection.Down)
+                    true
+                },
+            decorationBox = { field ->
+                Box(Modifier.padding(vertical = 12.dp), contentAlignment = Alignment.CenterStart) {
+                    if (query.isEmpty()) Text("Search ${type.label.lowercase()}", maxLines = 1,
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    field()
+                }
+            }
+        )
+        if (query.isNotEmpty()) {
+            Surface(
+                onClick = {
+                    val typing = focused
+                    onQueryChange("")
+                    if (!typing) onCleared()
+                },
+                modifier = Modifier.padding(start = 8.dp),
+                shape = ClickableSurfaceDefaults.shape(CircleShape),
+                colors = ClickableSurfaceDefaults.colors(
+                    containerColor = Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    focusedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    focusedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            ) {
+                Icon(Icons.Rounded.Close, contentDescription = "Clear search", modifier = Modifier.padding(8.dp).size(18.dp))
+            }
+        }
     }
 }
 

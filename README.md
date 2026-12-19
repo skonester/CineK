@@ -33,6 +33,7 @@ CineK is a media player for **Android phones and Android TV**. One APK supports 
 
 - Browse TMDB titles by **Popular**, **Top rated**, or **Newest**.
 - Filter by genre and release decade.
+- Search TMDB for a movie or show by name.
 - View descriptions, ratings, cast, and related titles.
 - Select a movie or a show's season and episode to look up available streaming sources.
 - Refresh or switch sources, resume remote playback, and return to recent Discover titles.

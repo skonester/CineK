@@ -34,6 +34,7 @@ class DiscoverTest {
     /** Records discover requests and answers with fixed data. */
     internal class FakeTmdb : TmdbApi {
         val discoverCalls = mutableListOf<Map<String, Any?>>()
+        val searchCalls = mutableListOf<Map<String, Any?>>()
         var genreCalls = 0
         var detailCalls = 0
 
@@ -55,6 +56,13 @@ class DiscoverTest {
         ): TmdbPage {
             discoverCalls += mapOf("type" to "tv", "page" to page, "sort" to sortBy, "to" to airedTo, "votes" to minimumVotes)
             return TmdbPage(page, 1, listOf(TmdbResult(5, null, "A Show", null, null, null, null, "2015-01-01", null)))
+        }
+
+        /** Only knows one movie, "The Matrix". */
+        override suspend fun searchTitles(type: String, query: String, apiKey: String, page: Int, includeAdult: Boolean): TmdbPage {
+            searchCalls += mapOf("type" to type, "query" to query, "page" to page, "adult" to includeAdult)
+            val found = type == "movie" && "the matrix".startsWith(query.lowercase())
+            return TmdbPage(page, 1, if (found) listOf(result(603, "The Matrix", "1999-03-31")) else emptyList())
         }
 
         override suspend fun genres(type: String, apiKey: String): TmdbGenreList {
@@ -102,6 +110,17 @@ class DiscoverTest {
         assertEquals(1999, page.titles.single().year)
         assertEquals(500, page.totalPages)
         assertTrue(page.hasMore)
+    }
+
+    @Test
+    fun aQuerySearchesTheChosenTypeInsteadOfBrowsing() = runBlocking {
+        val page = repository.page(DiscoverFilter(genreId = 28, period = DiscoverPeriod.D1980S, query = "the matrix"), 1)
+        assertEquals(mapOf("type" to "movie", "query" to "the matrix", "page" to 1, "adult" to false), tmdb.searchCalls.single())
+        assertTrue(tmdb.discoverCalls.isEmpty())
+        assertEquals(listOf(603), page.titles.map { it.tmdbId })
+        assertFalse(page.hasMore)
+        repository.page(DiscoverFilter(type = DiscoverType.SHOWS, query = "the matrix"), 1)
+        assertEquals("tv", tmdb.searchCalls.last()["type"])
     }
 
     @Test
