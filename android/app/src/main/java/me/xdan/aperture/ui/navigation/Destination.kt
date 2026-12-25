@@ -1,3 +1,10 @@
+/*
+ * Adapted from Aperture by XDanfr (https://github.com/XDanfr/Aperture), GPLv3.
+ * Modified for CineK on 2026-10-24 and 2026-11-15:
+ * - Added Open, Live TV, Discover, source list and player destinations.
+ * - Added isPlayback.
+ * The rest is Aperture's. See android/NOTICE.md.
+ */
 package me.xdan.aperture.ui.navigation
 
 import kotlinx.serialization.Serializable

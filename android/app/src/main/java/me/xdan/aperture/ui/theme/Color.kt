@@ -1,3 +1,9 @@
+/*
+ * Adapted from Aperture by XDanfr (https://github.com/XDanfr/Aperture), GPLv3.
+ * Modified for CineK on 2026-09-29:
+ * - Replaced the purple palette with CineK gold on charcoal.
+ * The rest is Aperture's. See android/NOTICE.md.
+ */
 package me.xdan.aperture.ui.theme
 
 import androidx.compose.ui.graphics.Color

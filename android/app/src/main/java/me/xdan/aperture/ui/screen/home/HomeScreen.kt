@@ -1,3 +1,11 @@
+/*
+ * Adapted from Aperture by XDanfr (https://github.com/XDanfr/Aperture), GPLv3.
+ * Modified for CineK on 2026-09-29 and 2026-10-24:
+ * - The empty library state explains why and offers access, Open, Discover and scan actions.
+ * - Added a Continue Watching row for streamed titles.
+ * - Uses CineK's touch-enabled control wrappers (ui/component/touch).
+ * The rest is Aperture's. See android/NOTICE.md.
+ */
 package me.xdan.aperture.ui.screen.home
 
 import androidx.compose.animation.core.Animatable

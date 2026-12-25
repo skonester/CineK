@@ -1,4 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Adapted from Aperture by XDanfr (https://github.com/XDanfr/Aperture), GPLv3.
+  Modified for CineK on 2026-09-29 and 2026-10-24:
+  - CineK name, theme, icon and TV banner.
+  - Installs on phones as well as Android TV; landscape orientation.
+  - Added "Open with" intent filters, external player queries and cleartext HTTP.
+  - Added audio and partial media access; removed all-files access.
+  - Removed the updater's install permission and file provider.
+  The rest is Aperture's. See android/NOTICE.md.
+-->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />

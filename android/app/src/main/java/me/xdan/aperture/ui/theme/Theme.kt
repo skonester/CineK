@@ -1,3 +1,10 @@
+/*
+ * Adapted from Aperture by XDanfr (https://github.com/XDanfr/Aperture), GPLv3.
+ * Modified for CineK on 2026-09-29 and 2026-10-24:
+ * - Replaced the Aperture Purple theme with CineK Gold as the default.
+ * - Passes the palette and expressive motion to standard Material 3 components.
+ * The rest is Aperture's. See android/NOTICE.md.
+ */
 package me.xdan.aperture.ui.theme
 
 import androidx.compose.animation.animateColorAsState

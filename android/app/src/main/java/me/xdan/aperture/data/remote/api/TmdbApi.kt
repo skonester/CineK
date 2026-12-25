@@ -1,3 +1,9 @@
+/*
+ * Adapted from Aperture by XDanfr (https://github.com/XDanfr/Aperture), GPLv3.
+ * Modified for CineK on 2026-10-24 and 2026-12-18:
+ * - Added discover, title search, genre, details and season endpoints.
+ * The rest is Aperture's. See android/NOTICE.md.
+ */
 package me.xdan.aperture.data.remote.api
 
 import me.xdan.aperture.data.remote.dto.TmdbSearchResponse

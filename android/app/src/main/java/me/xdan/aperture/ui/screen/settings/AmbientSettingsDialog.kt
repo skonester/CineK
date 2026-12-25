@@ -1,3 +1,10 @@
+/*
+ * Adapted from Aperture by XDanfr (https://github.com/XDanfr/Aperture), GPLv3.
+ * Modified for CineK on 2026-09-29 and 2026-10-24:
+ * - CineK name in text.
+ * - Uses CineK's touch-enabled control wrappers (ui/component/touch).
+ * The rest is Aperture's. See android/NOTICE.md.
+ */
 @file:OptIn(androidx.tv.material3.ExperimentalTvMaterial3Api::class)
 
 package me.xdan.aperture.ui.screen.settings

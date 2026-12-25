@@ -1,3 +1,8 @@
+# Adapted from Aperture by XDanfr (https://github.com/XDanfr/Aperture), GPLv3.
+# Modified for CineK on 2026-09-29 and 2026-10-24:
+# - Windows SDK path; notes on the TMDB override and OpenSubtitles key.
+# The rest is Aperture's. See android/NOTICE.md.
+
 # Set this to your Android SDK directory (use forward slashes on Windows).
 sdk.dir=C:/Users/you/AppData/Local/Android/Sdk
 # Optional override of the bundled Flixvision TMDB key; blank keeps the default.

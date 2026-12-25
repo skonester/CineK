@@ -1,3 +1,13 @@
+/*
+ * Adapted from Aperture by XDanfr (https://github.com/XDanfr/Aperture), GPLv3.
+ * Modified for CineK on 2026-09-29 and 2026-10-24:
+ * - Removed the sponsor button and its dialogs, and the updater.
+ * - Added device access, app permission, HD artwork, Continue Watching, subtitle encoding,
+ *   next episode, and Live TV and stream player settings.
+ * - CineK name in text; the licences dialog credits Aperture.
+ * - Uses CineK's touch-enabled control wrappers (ui/component/touch).
+ * The rest is Aperture's. See android/NOTICE.md.
+ */
 package me.xdan.aperture.ui.screen.settings
 
 import android.Manifest

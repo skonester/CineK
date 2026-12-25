@@ -1,3 +1,11 @@
+/*
+ * Adapted from Aperture by XDanfr (https://github.com/XDanfr/Aperture), GPLv3.
+ * Modified for CineK on 2026-09-29 and 2026-10-24:
+ * - Added next episode tracking, prompting and automatic playback.
+ * - Converts local text subtitles to UTF-8 using the subtitle encoding setting.
+ * - CineK name in messages.
+ * The rest is Aperture's. See android/NOTICE.md.
+ */
 @file:androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
 
 package me.xdan.aperture.ui.screen.player

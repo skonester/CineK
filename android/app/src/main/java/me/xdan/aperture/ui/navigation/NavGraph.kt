@@ -1,3 +1,12 @@
+/*
+ * Adapted from Aperture by XDanfr (https://github.com/XDanfr/Aperture), GPLv3.
+ * Modified for CineK on 2026-09-29, 2026-10-24 and 2026-11-15:
+ * - Added Open, Live TV, Discover, source and stream player screens.
+ * - Replaced onboarding, the tutorial and the rescan screen with a library access prompt.
+ * - CineK branding; the drawer scrolls.
+ * - Uses CineK's touch-enabled control wrappers (ui/component/touch).
+ * The rest is Aperture's. See android/NOTICE.md.
+ */
 package me.xdan.aperture.ui.navigation
 
 import androidx.activity.compose.BackHandler

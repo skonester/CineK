@@ -1,3 +1,9 @@
+/*
+ * Adapted from Aperture by XDanfr (https://github.com/XDanfr/Aperture), GPLv3.
+ * Modified for CineK on 2026-10-24:
+ * - Added the version 7 to 8 migration and the remote media DAO.
+ * The rest is Aperture's. See android/NOTICE.md.
+ */
 package me.xdan.aperture.di
 
 import android.content.Context

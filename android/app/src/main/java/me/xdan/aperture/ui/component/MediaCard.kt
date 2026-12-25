@@ -1,3 +1,10 @@
+/*
+ * Adapted from Aperture by XDanfr (https://github.com/XDanfr/Aperture), GPLv3.
+ * Modified for CineK on 2026-10-24:
+ * - Added touch tap and long-press.
+ * - Poster size follows the HD artwork setting.
+ * The rest is Aperture's. See android/NOTICE.md.
+ */
 package me.xdan.aperture.ui.component
 
 import androidx.compose.foundation.background

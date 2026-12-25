@@ -1,3 +1,9 @@
+<!--
+  Adapted from Aperture by XDanfr (https://github.com/XDanfr/Aperture), GPLv3.
+  Modified for CineK on 2026-09-29:
+  - CineK app name.
+  The rest is Aperture's. See android/NOTICE.md.
+-->
 <resources>
     <string name="app_name">CineK</string>
 </resources>

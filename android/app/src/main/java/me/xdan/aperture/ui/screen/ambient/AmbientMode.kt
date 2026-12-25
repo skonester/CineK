@@ -1,3 +1,10 @@
+/*
+ * Adapted from Aperture by XDanfr (https://github.com/XDanfr/Aperture), GPLv3.
+ * Modified for CineK on 2026-09-29 and 2026-10-24:
+ * - CineK branding.
+ * - Poster size follows the HD artwork setting.
+ * The rest is Aperture's. See android/NOTICE.md.
+ */
 package me.xdan.aperture.ui.screen.ambient
 
 import android.text.format.DateFormat

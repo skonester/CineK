@@ -1,3 +1,11 @@
+/*
+ * Adapted from Aperture by XDanfr (https://github.com/XDanfr/Aperture), GPLv3.
+ * Modified for CineK on 2026-09-29 and 2026-10-24:
+ * - Added streamed titles, scan progress and rescan.
+ * - Added the setting that hides Continue Watching.
+ * - Moved episode ordering into functions shared with the player.
+ * The rest is Aperture's. See android/NOTICE.md.
+ */
 package me.xdan.aperture.ui.screen.home
 
 import androidx.lifecycle.ViewModel

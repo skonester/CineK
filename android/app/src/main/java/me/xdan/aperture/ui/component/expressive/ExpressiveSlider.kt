@@ -1,3 +1,9 @@
+/*
+ * Adapted from Aperture by XDanfr (https://github.com/XDanfr/Aperture), GPLv3.
+ * Modified for CineK on 2026-10-24:
+ * - Added touch dragging.
+ * The rest is Aperture's. See android/NOTICE.md.
+ */
 package me.xdan.aperture.ui.component.expressive
 
 import androidx.compose.animation.core.animateFloatAsState

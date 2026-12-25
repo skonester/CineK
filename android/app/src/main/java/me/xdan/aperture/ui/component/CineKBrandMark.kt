@@ -1,3 +1,10 @@
+/*
+ * Adapted from ApertureBrandMark.kt in Aperture by XDanfr (https://github.com/XDanfr/Aperture), GPLv3.
+ * Modified for CineK on 2026-09-29:
+ * - Replaced the drawn Aperture mark with the CineK logo image.
+ * - Kept the parameters and the spin animation.
+ * The rest is Aperture's. See android/NOTICE.md.
+ */
 package me.xdan.aperture.ui.component
 
 import androidx.compose.animation.core.Animatable

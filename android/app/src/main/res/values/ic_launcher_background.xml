@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Adapted from Aperture by XDanfr (https://github.com/XDanfr/Aperture), GPLv3.
+  Modified for CineK on 2026-09-29:
+  - CineK charcoal.
+  The rest is Aperture's. See android/NOTICE.md.
+-->
 <resources>
     <color name="ic_launcher_background">#1B1B1C</color>
 </resources>

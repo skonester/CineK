@@ -1,3 +1,12 @@
+/*
+ * Adapted from Aperture by XDanfr (https://github.com/XDanfr/Aperture), GPLv3.
+ * Modified for CineK on 2026-09-29, 2026-10-24, 2026-11-11, 2026-11-15 and 2026-12-18:
+ * - CineK application ID and version; targets SDK 36.
+ * - Bundled TMDB configuration as the default key.
+ * - Removed the standard/creator flavors that toggled sponsor prompts.
+ * - Added HLS, jsoup, and Robolectric/Compose UI test dependencies.
+ * The rest is Aperture's. See android/NOTICE.md.
+ */
 import java.util.Properties
 
 plugins {

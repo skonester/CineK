@@ -1,3 +1,11 @@
+/*
+ * Adapted from Aperture by XDanfr (https://github.com/XDanfr/Aperture), GPLv3.
+ * Modified for CineK on 2026-09-29 and 2026-10-24:
+ * - Removed the updater, onboarding and tutorial state.
+ * - The library scan starts at launch.
+ * - Added the HD artwork setting; the default theme is CineK Gold.
+ * The rest is Aperture's. See android/NOTICE.md.
+ */
 package me.xdan.aperture.ui
 
 import androidx.lifecycle.ViewModel

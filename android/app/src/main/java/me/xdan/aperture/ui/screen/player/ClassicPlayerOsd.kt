@@ -1,3 +1,10 @@
+/*
+ * Adapted from Aperture by XDanfr (https://github.com/XDanfr/Aperture), GPLv3.
+ * Modified for CineK on 2026-10-24:
+ * - Added touch dragging on the seek bar.
+ * - Uses CineK's touch-enabled control wrappers (ui/component/touch).
+ * The rest is Aperture's. See android/NOTICE.md.
+ */
 @file:androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
 
 package me.xdan.aperture.ui.screen.player

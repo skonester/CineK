@@ -1,3 +1,9 @@
+/*
+ * Adapted from Aperture by XDanfr (https://github.com/XDanfr/Aperture), GPLv3.
+ * Modified for CineK on 2026-09-29:
+ * - CineK name in messages.
+ * The rest is Aperture's. See android/NOTICE.md.
+ */
 package me.xdan.aperture.data.subtitles
 
 import android.content.Context
