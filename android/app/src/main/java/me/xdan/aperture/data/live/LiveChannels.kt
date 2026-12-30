@@ -256,10 +256,10 @@ class LiveChannelRepository @Inject constructor(
         val featured: List<FeaturedPlaylist> = listOf(
             Triple("Pluto TV", "plutotv", "us ca gb de fr es it br ar cl dk mx no se all"),
             Triple("Plex", "plex", "us ca gb au fr mx nz es all"),
-            Triple("Samsung TV Plus", "samsungtvplus", "us ca gb de fr es it at ch in kr all")
+            Triple("Samsung TV Plus", "samsungtvplus", "us ca gb ie de fr es it pt at ch be nl lu dk no se fi in kr sg ph th au nz br mx ae sa eg all")
         ).flatMap { (name, prefix, regions) ->
             regions.split(' ').map { region -> FeaturedPlaylist("$name · ${region.uppercase()}", "${prefix}_${region}.m3u") }
-        } + FeaturedPlaylist("Roku Channel", "roku_all.m3u")
+        } + FeaturedPlaylist("Roku Channel", "roku_all.m3u") + FeaturedPlaylist("Tubi · US", "tubi_all.m3u")
     }
 }
 

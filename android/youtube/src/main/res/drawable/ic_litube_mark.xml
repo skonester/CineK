@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CineK gold play badge for the YouTube section. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#FCBF1D"
+        android:pathData="M14,12h36a10,10 0,0 1,10 10v20a10,10 0,0 1,-10 10h-36a10,10 0,0 1,-10 -10v-20a10,10 0,0 1,10 -10z" />
+    <path
+        android:fillColor="#1B1B1C"
+        android:pathData="M26,22l18,10l-18,10z" />
+</vector>

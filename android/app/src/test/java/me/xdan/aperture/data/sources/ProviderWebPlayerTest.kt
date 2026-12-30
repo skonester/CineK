@@ -19,12 +19,13 @@ class ProviderWebPlayerTest {
 
     @Test fun onlyBrowserFailuresOfferProviderPages() {
         assertNotNull(browserFallback(SourceFailure(SourceSite.VIDSRC, SourceFailureKind.UNSUPPORTED, "New web player"), movie))
-        val blocked = SourceFailure(SourceSite.RIDOMOVIES, SourceFailureKind.BLOCKED, "HTTP 403")
-        assertEquals("https://ridomovies.tv/", browserFallback(blocked, movie)?.url)
+        val blocked = SourceFailure(SourceSite.VIDSRC, SourceFailureKind.BLOCKED, "HTTP 403")
+        assertEquals("https://vidsrc.to/embed/movie/10331", browserFallback(blocked, movie)?.url)
         assertNull(browserFallback(blocked, null))
         assertNull(browserFallback(blocked.copy(kind = SourceFailureKind.NO_RESULTS), movie))
         assertNull(browserFallback(blocked.copy(kind = SourceFailureKind.TIMEOUT), movie))
         assertNull(browserFallback(blocked.copy(site = SourceSite.FILEMOON), movie))
+        assertNull(browserFallback(blocked.copy(site = SourceSite.STREAMING_UNITY), movie))
     }
 
     @Test fun playerNavigationAllowsProviderRedirectsAndHttpsFramesButBlocksExternalLaunches() {
@@ -36,8 +37,5 @@ class ProviderWebPlayerTest {
             "https://user:password@vidsrc.to/")) {
             assertFalse(url, providerNavigationAllowed(target, url, true))
         }
-        val rido = requireNotNull(providerWebTarget(SourceSite.RIDOMOVIES, movie))
-        assertTrue(providerNavigationAllowed(rido, "https://ridomovies.tv/movie/archive-film", true))
-        assertFalse(providerNavigationAllowed(rido, "https://vidsrc.sh/", true))
     }
 }

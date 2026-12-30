@@ -16,15 +16,23 @@ On launch CineK asks for access to the device's videos and music, and scans in t
 
 Direct media streams use CineK's Media3 player. If Vidsrc returns an unsupported web player, **Play with Vidsrc web player** opens the provider's movie or selected episode inside CineK using Android System WebView. The app supports the page's JavaScript, embedded media, and fullscreen video, and stops web playback when the app leaves the foreground.
 
-Ridomovies currently returns HTTP 403 with a browser-verification page for both its homepage and search API. **Open Ridomovies website** lets the viewer attempt normal verification and find the title on the provider's site. This does not bypass the provider's restrictions or guarantee access. Its HTTP error remains visible in the source list.
+On Android TV the page fills the screen and `TvWebCursor` turns the remote into a pointer. The D-pad moves it, OK clicks, the screen edges scroll, and Play/Pause clicks the middle of the player. Pressing Up at the top of the page moves to **Back to sources** and **Reload**. Phones keep normal touch.
+
+Ridomovies was removed in 1.0.7 because its site answers the app with a browser-verification page (HTTP 403). Titles last played from it look for a new source on StreamingUnity.
 
 Web playback requires an enabled Android System WebView. It uses the provider's controls; native-player progress tracking and subtitle preferences do not apply. Popups and external app launches are blocked. Source pages have no JavaScript bridge into CineK or access to device files.
 
 The web-player route stores only the title's stable content ID and provider name. It reconstructs the provider page from the saved title/episode metadata; it does not put media tokens or web page URLs in the navigation state.
 
+## YouTube
+
+The **YouTube** item in the left menu opens the `:youtube` library module in `android/youtube`, a modified version of [AeroTube](https://github.com/shelt33r/AeroTube). `CineKApp` starts it through `YouTubeRuntime`, and `YouTubeRuntime.homeIntent` opens its home. The module keeps AeroTube's `com.hhst.youtubelite` package and is English only. Its sign-in, caches and unfinished downloads are excluded from Android backups.
+
+`:youtube:testDebugUnitTest` runs its tests. [NOTICE.md](NOTICE.md#aerotube) lists what CineK changed.
+
 ## Build
 
-**Discover** integrates source lookup into TMDB thumbnails. Selecting a movie automatically finds sources; shows offer season/episode choices. Ridomovies, StreamingUnity and Vidsrc feed the picker, with FileMoon/Dood host resolution. Play, Resume, Start over, source refresh/switching, Home Continue Watching and Discover recent history share saved remote progress. See the [architecture guide](../architecture.md) for source lookup, playback, and testing boundaries.
+**Discover** integrates source lookup into TMDB thumbnails. Selecting a movie automatically finds sources; shows offer season/episode choices. StreamingUnity and Vidsrc feed the picker, with FileMoon/Dood host resolution. Play, Resume, Start over, source refresh/switching, Home Continue Watching and Discover recent history share saved remote progress. See the [architecture guide](../architecture.md) for source lookup, playback, and testing boundaries.
 
 Install JDK 21, Android SDK platform 37.0, and build tools 36.0.0. Copy `local.properties.example` to `local.properties` and set `sdk.dir` for your machine. TMDB uses Flixvision's built-in application configuration from `tmdb-client.properties` by default; a nonblank `TMDB_API_KEY` in `local.properties` overrides it. Blank or missing overrides retain the bundled key. OpenSubtitles account features require their optional API key. Local videos remain available if metadata requests fail.
 
@@ -38,4 +46,4 @@ The APK is at `android/app/build/outputs/apk/debug/app-debug.apk`. `:app:testDeb
 
 The package ID remains `com.sasami.cinek.experimental`. An APK can replace an installed one only when both are signed with the same certificate. CI creates a new debug certificate on each run, so installing a newer pre-release means uninstalling the previous one first. That also clears the app's library and settings. The minimum Android version is API 27.
 
-The Android app is based on Aperture under GPLv3; see [NOTICE.md](NOTICE.md) and [APERTURE-LICENSE](APERTURE-LICENSE).
+The Android app is based on Aperture, and its YouTube section on AeroTube, both under GPLv3; see [NOTICE.md](NOTICE.md), [APERTURE-LICENSE](APERTURE-LICENSE) and [youtube/LICENSE](youtube/LICENSE).

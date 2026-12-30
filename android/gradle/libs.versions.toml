@@ -1,6 +1,7 @@
 # Adapted from Aperture by XDanfr (https://github.com/XDanfr/Aperture), GPLv3.
-# Modified for CineK on 2026-10-24 and 2026-12-18:
+# Modified for CineK on 2026-10-24, 2026-12-18 and 2026-12-30:
 # - Added jsoup, Robolectric and Media3 HLS; updated OkHttp to 4.12.0.
+# - Added the libraries used by the YouTube module.
 # The rest is Aperture's. See android/NOTICE.md.
 
 [versions]
@@ -52,6 +53,18 @@ media3 = "1.10.1"
 nextlib = "1.10.1-0.13.0"
 graphicsShapes = "1.1.0"
 robolectric = "4.17"
+coil3 = "3.3.0"
+desugarJdkLibsNio = "2.1.5"
+guava = "33.3.1-android"
+javascriptengine = "1.1.1"
+koin = "4.1.0"
+kotlinxSerializationJson = "1.9.0"
+msc = "v1.0.0"
+nanohttpd = "2.3.1"
+turbine = "1.2.1"
+upnpcast = "v1.3.0"
+webkit = "1.14.0"
+work = "2.10.5"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -113,8 +126,29 @@ androidx-media3-session = { group = "androidx.media3", name = "media3-session", 
 nextlib-media3ext = { group = "io.github.anilbeesetti", name = "nextlib-media3ext", version.ref = "nextlib" }
 androidx-graphics-shapes = { group = "androidx.graphics", name = "graphics-shapes", version.ref = "graphicsShapes" }
 
+# Used by the :youtube module.
+androidx-javascriptengine = { group = "androidx.javascriptengine", name = "javascriptengine", version.ref = "javascriptengine" }
+androidx-media3-datasource = { group = "androidx.media3", name = "media3-datasource", version.ref = "media3" }
+androidx-media3-exoplayer-dash = { group = "androidx.media3", name = "media3-exoplayer-dash", version.ref = "media3" }
+androidx-media3-extractor = { group = "androidx.media3", name = "media3-extractor", version.ref = "media3" }
+androidx-media3-muxer = { group = "androidx.media3", name = "media3-muxer", version.ref = "media3" }
+androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "webkit" }
+androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "work" }
+coil3-core = { group = "io.coil-kt.coil3", name = "coil-core", version.ref = "coil3" }
+desugar-jdk-libs-nio = { group = "com.android.tools", name = "desugar_jdk_libs_nio", version.ref = "desugarJdkLibsNio" }
+guava = { group = "com.google.guava", name = "guava", version.ref = "guava" }
+koin-android = { group = "io.insert-koin", name = "koin-android", version.ref = "koin" }
+koin-androidx-compose = { group = "io.insert-koin", name = "koin-androidx-compose", version.ref = "koin" }
+kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
+msc = { group = "com.github.HydeYYHH", name = "MediaServiceCore", version.ref = "msc" }
+nanohttpd = { group = "org.nanohttpd", name = "nanohttpd", version.ref = "nanohttpd" }
+okhttp-mockwebserver = { group = "com.squareup.okhttp3", name = "mockwebserver", version.ref = "okhttp" }
+turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
+upnpcast = { group = "com.github.yinnho", name = "UPnPCast", version.ref = "upnpcast" }
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 google-devtools-ksp = { id = "com.google.devtools.ksp", version.ref = "googleDevtoolsKsp" }
 jetbrains-kotlin-plugin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "jetbrainsKotlinPluginSerialization" }

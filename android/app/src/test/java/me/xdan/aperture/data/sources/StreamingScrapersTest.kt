@@ -20,7 +20,7 @@ import javax.crypto.spec.SecretKeySpec
 
 class StreamingScrapersTest {
     private val config = ScraperConfig(
-        ridomoviesOrigin = "https://rido.example/", streamingUnityOrigin = "https://unity.example/",
+        streamingUnityOrigin = "https://unity.example/",
         vidsrcOrigin = "https://vidsrc.example/", vidsrcKeysUrl = "https://keys.example/keys.json"
     )
     private val movie = SourceQuery("Archive Film", year = 1968)
@@ -39,13 +39,13 @@ class StreamingScrapersTest {
     private fun fixture(name: String): String = requireNotNull(javaClass.getResource("/source-fixtures/$name")).readText()
     private fun media(url: String = "https://cdn.example/film.m3u8") = "<video><source src='$url' type='application/x-mpegURL'></video>"
 
-    @Test fun ridomoviesMovieSearchToPackedHostPreservesHeadersAndSubtitles() = runBlocking {
-        val http = Fixtures().apply {
-            add("https://rido.example/api/search?q=Archive%20Film", fixture("ridomovies-search.json"))
-            add("https://rido.example/movie/archive-film", "<iframe src='https://filemoon.example/e/film'></iframe>")
+    @Test fun movieSearchToPackedHostPreservesHeadersAndSubtitles() = runBlocking {
+        val http = unityFixtures(movie).apply {
+            add("https://unity.example/en/titles/42-archive-film", "<div data-page='{\"props\":{\"title\":{\"id\":42}}}'></div>")
+            add("https://unity.example/en/iframe/42", "<iframe src='https://filemoon.example/e/film'></iframe>")
             add("https://filemoon.example/e/film", fixture("filemoon-packed.html"))
         }
-        val result = StreamingScrapers(http, config).findSources(movie, setOf(SourceSite.RIDOMOVIES))
+        val result = StreamingScrapers(http, config).findSources(movie, setOf(SourceSite.STREAMING_UNITY))
         assertTrue(result.failures.toString(), result.failures.isEmpty())
         val stream = result.streams.single()
         assertEquals("https://cdn.example/film.m3u8", stream.url)
@@ -56,18 +56,10 @@ class StreamingScrapersTest {
         assertEquals(stream.headers, stream.toPlayableItem(movie.title).headers)
     }
 
-    @Test fun ridomoviesSelectsRequestedEpisode() = runBlocking {
-        val http = Fixtures().apply {
-            add("https://rido.example/api/search?q=Archive%20Show", fixture("ridomovies-search.json"))
-            add("https://rido.example/tv/archive-show/season-2/episode-5", media())
-        }
-        assertEquals(1, StreamingScrapers(http, config).findSources(show, setOf(SourceSite.RIDOMOVIES)).streams.size)
-    }
-
     @Test fun titleSelectionRejectsAmbiguousRemakesAndUsesExternalIds() {
         val titles = listOf(1968, 1990).map { year ->
-            SourceTitle(SourceSite.RIDOMOVIES, "$year", "Archive Film", SourceMediaType.MOVIE,
-                "https://rido.example/$year", year, imdbId = "tt$year")
+            SourceTitle(SourceSite.STREAMING_UNITY, "$year", "Archive Film", SourceMediaType.MOVIE,
+                "https://unity.example/$year", year, imdbId = "tt$year")
         }
         try { selectTitle(titles, SourceQuery("Archive Film")); fail("Ambiguous title accepted") }
         catch (error: SourceException) { assertEquals(SourceFailureKind.NO_RESULTS, error.kind) }
@@ -75,10 +67,10 @@ class StreamingScrapersTest {
         assertEquals("1968", selectTitle(titles, movie).id)
     }
 
-    @Test fun ridomoviesEmptyAndMalformedCatalogsAreDifferent() = runBlocking {
-        for ((body, expected) in listOf("{data:[]}" to SourceFailureKind.NO_RESULTS, "<html>changed</html>" to SourceFailureKind.INVALID_RESPONSE)) {
-            val http = Fixtures().apply { add("https://rido.example/api/search?q=Archive%20Film", body) }
-            val result = StreamingScrapers(http, config).findSources(movie, setOf(SourceSite.RIDOMOVIES))
+    @Test fun emptyAndMalformedCatalogsAreDifferent() = runBlocking {
+        for ((body, expected) in listOf("<div data-page='{\"props\":{\"titles\":[]}}'></div>" to SourceFailureKind.NO_RESULTS, "<html>changed</html>" to SourceFailureKind.INVALID_RESPONSE)) {
+            val http = Fixtures().apply { add(queryUrl("https://unity.example/en/search", "q", movie.title), body) }
+            val result = StreamingScrapers(http, config).findSources(movie, setOf(SourceSite.STREAMING_UNITY))
             assertEquals(expected, result.failures.single().kind)
         }
     }
@@ -248,16 +240,16 @@ class StreamingScrapersTest {
 
     @Test fun responseUrlsAndProviderFailuresAreIsolated() = runBlocking {
         val http = ScraperHttpClient { url, _ ->
-            if (url.contains("rido.example")) throw SourceException(SourceFailureKind.BLOCKED, "Source refused the request (HTTP 403).")
+            if (url.contains("vidsrc.example")) throw SourceException(SourceFailureKind.BLOCKED, "Source refused the request (HTTP 403).")
             when {
                 url.contains("/en/search") -> ScraperPage(url, fixture("streaming-search.html"))
                 url.contains("/en/titles/") -> ScraperPage(url, "{props:{title:{id:42}}}")
                 else -> ScraperPage(url, media())
             }
         }
-        val result = StreamingScrapers(http, config).findSources(movie, setOf(SourceSite.RIDOMOVIES, SourceSite.STREAMING_UNITY))
+        val result = StreamingScrapers(http, config).findSources(movie.copy(tmdbId = 42), setOf(SourceSite.VIDSRC, SourceSite.STREAMING_UNITY))
         assertEquals(1, result.streams.size)
-        assertEquals(SourceSite.RIDOMOVIES, result.failures.single().site)
+        assertEquals(SourceSite.VIDSRC, result.failures.single().site)
         assertEquals(SourceFailureKind.BLOCKED, result.failures.single().kind)
     }
 
@@ -265,9 +257,9 @@ class StreamingScrapersTest {
         val started = CompletableDeferred<Unit>()
         val http = ScraperHttpClient { _, _ -> started.complete(Unit); awaitCancellation() }
         val scraper = StreamingScrapers(http, config.copy(providerTimeoutMs = 30))
-        val result = scraper.findSources(movie, setOf(SourceSite.RIDOMOVIES))
+        val result = scraper.findSources(movie, setOf(SourceSite.STREAMING_UNITY))
         assertEquals(SourceFailureKind.TIMEOUT, result.failures.single().kind)
-        val cancelled = async { StreamingScrapers(http, config).findSources(movie, setOf(SourceSite.RIDOMOVIES)) }
+        val cancelled = async { StreamingScrapers(http, config).findSources(movie, setOf(SourceSite.STREAMING_UNITY)) }
         delay(10)
         cancelled.cancelAndJoin()
         assertTrue(cancelled.isCancelled)

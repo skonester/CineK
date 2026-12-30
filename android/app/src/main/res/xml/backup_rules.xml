@@ -1,4 +1,6 @@
-<?xml version="1.0" encoding="utf-8"?><!--
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adapted from Aperture by XDanfr, GPLv3. Modified for CineK on 2026-12-30: excluded YouTube data. See android/NOTICE.md. -->
+<!--
    Sample backup rules file; uncomment and customize as necessary.
    See https://developer.android.com/guide/topics/data/autobackup
    for details.
@@ -7,6 +9,14 @@
 -->
 <full-backup-content>
     <exclude domain="sharedpref" path="opensubtitles_session.xml"/>
+    <!-- YouTube section: sign-in, caches and unfinished downloads stay on this device. -->
+    <exclude domain="database" path="downloader.db"/>
+    <exclude domain="database" path="downloader.db-wal"/>
+    <exclude domain="database" path="downloader.db-shm"/>
+    <exclude domain="file" path="download"/>
+    <exclude domain="root" path="no_backup"/>
+    <exclude domain="sharedpref" path="media-auth.xml"/>
+    <exclude domain="sharedpref" path="media-cache.xml"/>
     <!--
    <include domain="sharedpref" path="."/>
    <exclude domain="sharedpref" path="device.xml"/>

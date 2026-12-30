@@ -89,7 +89,7 @@ class DiscoverScreenTest {
         compose.onNodeWithTag("remote-source-play-0").assertIsFocused()
             .performKeyInput { pressKey(Key.DirectionCenter) }
         compose.runOnIdle {
-            assertEquals(3, requests.size)
+            assertEquals(2, requests.size)
             assertTrue(requests.all { it.tmdbId == 11 && it.title == "Movie 1" && it.year == 1999 && it.type == SourceMediaType.MOVIE })
             assertNotNull(played)
         }
@@ -114,7 +114,7 @@ class DiscoverScreenTest {
         }
         compose.onNodeWithTag("remote-source-play-0").assertExists()
         compose.runOnIdle {
-            assertEquals(3, requests.size)
+            assertEquals(2, requests.size)
             assertTrue(requests.all { it.tmdbId == 5 && it.season == 2 && it.episode == 2 && it.type == SourceMediaType.SHOW })
         }
         compose.onAllNodes(hasSetTextAction() and hasAnyAncestor(isDialog())).assertCountEquals(0)
@@ -181,7 +181,7 @@ class DiscoverScreenTest {
         }
         compose.onNodeWithTag("remote-source-play-0").assertIsFocused()
         compose.onNodeWithTag("remote-source-play-0").assertTextContains("Resume at 0:20")
-        compose.runOnIdle { assertEquals(3, requests.size) }
+        compose.runOnIdle { assertEquals(2, requests.size) }
         compose.onNodeWithText("Close").performScrollTo().performClick()
         compose.onNodeWithText("Recently watched").assertExists()
     }

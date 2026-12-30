@@ -1,10 +1,11 @@
 /*
  * Adapted from Aperture by XDanfr (https://github.com/XDanfr/Aperture), GPLv3.
- * Modified for CineK on 2026-09-29, 2026-10-24, 2026-11-11, 2026-11-15 and 2026-12-18:
+ * Modified for CineK on 2026-09-29, 2026-10-24, 2026-11-11, 2026-11-15, 2026-12-18 and 2026-12-30:
  * - CineK application ID and version; targets SDK 36.
  * - Bundled TMDB configuration as the default key.
  * - Removed the standard/creator flavors that toggled sponsor prompts.
  * - Added HLS, jsoup, and Robolectric/Compose UI test dependencies.
+ * - Added the YouTube module and the library desugaring it needs.
  * The rest is Aperture's. See android/NOTICE.md.
  */
 import java.util.Properties
@@ -35,8 +36,8 @@ android {
         applicationId = "com.sasami.cinek.experimental"
         minSdk = 27
         targetSdk = 36
-        versionCode = 8
-        versionName = "1.0.6"
+        versionCode = 9
+        versionName = "1.0.7"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -59,6 +60,7 @@ android {
         }
     }
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
@@ -79,6 +81,8 @@ kotlin {
 }
 
 dependencies {
+    implementation(project(":youtube"))
+    coreLibraryDesugaring(libs.desugar.jdk.libs.nio)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.accompanist.permissions)
     implementation(libs.androidx.activity.compose)

@@ -15,7 +15,6 @@ import kotlinx.coroutines.withTimeout
  */
 class StreamingScrapers(private val http: ScraperHttpClient, private val config: ScraperConfig = ScraperConfig()) {
     private val catalogs = mapOf(
-        SourceSite.RIDOMOVIES to RidomoviesScraper(http, config),
         SourceSite.STREAMING_UNITY to StreamingUnityScraper(http, config)
     )
     private val resolvers = HostResolvers(http, config)
@@ -28,13 +27,13 @@ class StreamingScrapers(private val http: ScraperHttpClient, private val config:
 
     suspend fun findSources(
         query: SourceQuery,
-        sites: Set<SourceSite> = setOf(SourceSite.RIDOMOVIES, SourceSite.STREAMING_UNITY, SourceSite.VIDSRC)
+        sites: Set<SourceSite> = setOf(SourceSite.STREAMING_UNITY, SourceSite.VIDSRC)
     ): SourceResults = coroutineScope {
         val results = sites.map { site ->
             async {
                 attempt(site) {
                     val page = when (site) {
-                        SourceSite.RIDOMOVIES, SourceSite.STREAMING_UNITY -> catalogs.getValue(site).playbackPage(query)
+                        SourceSite.STREAMING_UNITY -> catalogs.getValue(site).playbackPage(query)
                         SourceSite.VIDSRC -> http.get(vidsrcEmbed(query), null)
                         else -> throw SourceException(SourceFailureKind.UNSUPPORTED, "Supply an embed URL to ${site.displayName}.")
                     }

@@ -2,6 +2,7 @@
 /android/.kotlin/
 /android/build/
 /android/app/build/
+/android/youtube/build/
 /android/local.properties
 *.log
 .DS_Store

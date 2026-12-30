@@ -1,7 +1,8 @@
 /*
  * Adapted from Aperture by XDanfr (https://github.com/XDanfr/Aperture), GPLv3.
- * Modified for CineK on 2026-09-29, 2026-10-24 and 2026-11-15:
+ * Modified for CineK on 2026-09-29, 2026-10-24, 2026-11-15 and 2026-12-30:
  * - Added Open, Live TV, Discover, source and stream player screens.
+ * - Added the YouTube drawer item.
  * - Replaced onboarding, the tutorial and the rescan screen with a library access prompt.
  * - CineK branding; the drawer scrolls.
  * - Uses CineK's touch-enabled control wrappers (ui/component/touch).
@@ -22,6 +23,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavBackStack
@@ -30,6 +32,7 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.tv.material3.*
 import me.xdan.aperture.ui.component.touch.Surface
 import me.xdan.aperture.ui.component.touch.NavigationDrawerItem
+import com.hhst.youtubelite.YouTubeRuntime
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -74,6 +77,7 @@ fun NavGraph(
     onPlayerStateChanged: (Boolean) -> Unit = {},
     onPreviewAmbientMode: () -> Unit = {}
 ) {
+    val context = LocalContext.current
     val homeViewModel: HomeViewModel = viewModel()
     val mediaActionsViewModel: MediaActionsViewModel = viewModel()
     val mediaActionState by mediaActionsViewModel.state.collectAsState()
@@ -440,6 +444,20 @@ fun NavGraph(
                                 leadingContent = { Icon(Icons.Rounded.LiveTv, contentDescription = null) }
                             ) {
                                 Text("Live TV")
+                            }
+                            NavigationDrawerItem(
+                                // Opens its own screens over CineK; Back from its home returns here.
+                                selected = false,
+                                onClick = {
+                                    closeDrawerAndRestoreFocus()
+                                    context.startActivity(YouTubeRuntime.homeIntent(context))
+                                },
+                                modifier = Modifier.focusProperties {
+                                    right = drawerReturnFocusRequester ?: homeContentEntryRequester
+                                },
+                                leadingContent = { Icon(Icons.Rounded.SmartDisplay, contentDescription = null) }
+                            ) {
+                                Text("YouTube")
                             }
                             NavigationDrawerItem(
                                 selected = currentDestination is Destination.Search,

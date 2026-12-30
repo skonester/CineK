@@ -180,7 +180,7 @@ private fun EmptyLiveTv(onChooseFree: () -> Unit, onAddPlaylist: () -> Unit) {
         Spacer(Modifier.size(12.dp))
         Text("Watch free live TV", style = MaterialTheme.typography.titleLarge)
         Text(
-            "Pick a free service and region, such as Pluto TV, Plex, Samsung TV Plus or Roku, or add your own M3U playlist.",
+            "Pick a free service and region, such as Pluto TV, Plex, Samsung TV Plus, Roku or Tubi, or add your own M3U playlist.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.widthIn(max = 520.dp).padding(top = 6.dp, bottom = 16.dp)

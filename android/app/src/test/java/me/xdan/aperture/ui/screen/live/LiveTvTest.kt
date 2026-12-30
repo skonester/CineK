@@ -339,4 +339,15 @@ class LiveTvTest {
         compose.onNodeWithText("Pluto TV · US").assertExists()
         compose.onNodeWithText("Pluto TV · CA").assertExists()
     }
+
+    @Test
+    fun freePlaylistsAreUniqueAndIncludeTubiAndTheNewSamsungRegions() {
+        val featured = LiveChannelRepository.featured
+        assertEquals(featured.size, featured.map { it.name }.toSet().size)
+        assertEquals(featured.size, featured.map { it.file }.toSet().size)
+        val names = featured.map { it.name }
+        assertTrue("Tubi · US" in names)
+        assertTrue("Samsung TV Plus · AU" in names)
+        assertTrue("Samsung TV Plus · NL" in names)
+    }
 }

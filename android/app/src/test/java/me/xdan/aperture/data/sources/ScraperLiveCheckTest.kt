@@ -30,7 +30,7 @@ class ScraperLiveCheckTest {
         try {
             val scrapers = StreamingScrapers(OkHttpScraperClient(client), ScraperConfig(providerTimeoutMs = 20_000))
             val query = SourceQuery("Night of the Living Dead", year = 1968, tmdbId = 10331, imdbId = "tt0063350")
-            for (site in listOf(SourceSite.RIDOMOVIES, SourceSite.VIDSRC)) {
+            for (site in listOf(SourceSite.STREAMING_UNITY, SourceSite.VIDSRC)) {
                 val result = scrapers.findSources(query, setOf(site))
                 assertTrue("An unavailable source must report a failure.", result.streams.isNotEmpty() || result.failures.isNotEmpty())
                 println("${site.displayName}: streams=${result.streams.size}; failures=${result.failures.map { it.kind }}")

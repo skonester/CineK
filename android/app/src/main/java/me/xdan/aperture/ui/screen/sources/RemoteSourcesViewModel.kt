@@ -138,5 +138,5 @@ class RemoteSourcesViewModel @Inject constructor(
     } }
     fun cancelLookup() { generation++; work?.cancel(); _state.update { it.copy(loading = emptySet()) } }
 
-    companion object { val CatalogSites = setOf(SourceSite.RIDOMOVIES, SourceSite.STREAMING_UNITY, SourceSite.VIDSRC) }
+    companion object { val CatalogSites = setOf(SourceSite.STREAMING_UNITY, SourceSite.VIDSRC) }
 }

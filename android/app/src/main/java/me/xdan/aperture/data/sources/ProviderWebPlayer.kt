@@ -19,8 +19,6 @@ internal fun providerWebTarget(
             }
             endpoint(config.vidsrcOrigin, path)
         }
-        // Search is also blocked, so do not invent a movie slug or claim an exact title match.
-        SourceSite.RIDOMOVIES -> config.ridomoviesOrigin
         else -> return null
     }
     val title = query.title + if (query.season != null) " · S${query.season}E${query.episode}" else ""
@@ -31,7 +29,6 @@ internal fun browserFallback(failure: SourceFailure, query: SourceQuery?): Provi
     if (query == null) return null
     val supported = when (failure.site) {
         SourceSite.VIDSRC -> failure.kind == SourceFailureKind.UNSUPPORTED || failure.kind == SourceFailureKind.BLOCKED
-        SourceSite.RIDOMOVIES -> failure.kind == SourceFailureKind.BLOCKED
         else -> false
     }
     return if (supported) providerWebTarget(failure.site, query) else null

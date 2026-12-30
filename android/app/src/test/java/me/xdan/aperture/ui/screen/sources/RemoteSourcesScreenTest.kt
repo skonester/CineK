@@ -37,7 +37,7 @@ class RemoteSourcesScreenTest {
         val actions = mutableListOf<Boolean>()
         compose.setContent {
             RemoteSourcesContent(RemoteSourcesUiState(request = media().request(), media = media(),
-                options = listOf(option), loading = setOf(SourceSite.RIDOMOVIES)), emptyList(), {},
+                options = listOf(option), loading = setOf(SourceSite.VIDSRC)), emptyList(), {},
                 { selected, restart -> assertEquals(option, selected); actions += restart }, {}, {})
         }
         compose.onNodeWithTag("remote-source-play-0").performScrollTo()
@@ -64,14 +64,14 @@ class RemoteSourcesScreenTest {
         compose.setContent {
             RemoteSourcesContent(RemoteSourcesUiState(request = media().request(), media = media(), failures = listOf(
                 SourceFailure(SourceSite.VIDSRC, SourceFailureKind.UNSUPPORTED, "Changed web player"),
-                SourceFailure(SourceSite.RIDOMOVIES, SourceFailureKind.BLOCKED, "Source refused the request (HTTP 403).")
+                SourceFailure(SourceSite.STREAMING_UNITY, SourceFailureKind.BLOCKED, "Source refused the request (HTTP 403).")
             )), emptyList(), {}, { _, _ -> fail("Web pages must not be passed to the native player") }, {}, {},
                 onOpenWebPlayer = { selected += it })
         }
         compose.onNodeWithTag("provider-web-VIDSRC").performScrollTo().performTouchInput { click() }
-        compose.onNodeWithTag("provider-web-RIDOMOVIES").performScrollTo().performTouchInput { click() }
-        compose.onNodeWithText("Ridomovies: Source refused the request (HTTP 403).").assertExists()
-        compose.runOnIdle { assertEquals(listOf(SourceSite.VIDSRC, SourceSite.RIDOMOVIES), selected) }
+        compose.onNodeWithTag("provider-web-STREAMING_UNITY").assertDoesNotExist()
+        compose.onNodeWithText("StreamingUnity: Source refused the request (HTTP 403).").assertExists()
+        compose.runOnIdle { assertEquals(listOf(SourceSite.VIDSRC), selected) }
     }
 
     @Test fun remoteContinueWatchingCardOpensStableIdentity() {

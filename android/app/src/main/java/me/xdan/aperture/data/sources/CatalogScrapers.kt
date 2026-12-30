@@ -23,43 +23,6 @@ private fun normalizeTitle(value: String): String = Normalizer.normalize(value, 
     .replace(Regex("\\p{M}+"), "").lowercase(java.util.Locale.ROOT)
     .replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
 
-internal class RidomoviesScraper(private val http: ScraperHttpClient, private val config: ScraperConfig) : CatalogScraper {
-    override suspend fun search(query: SourceQuery): List<SourceTitle> {
-        val page = http.get(queryUrl(endpoint(config.ridomoviesOrigin, "api/search"), "q", query.title), config.ridomoviesOrigin)
-        val root = SourceJson.parse(page.body).obj()
-        val data = root["data"]
-        val entries = if (data is List<*>) data else data.obj()["items"].items().ifEmpty { data.obj()["data"].items() }
-        if (data == null) throw SourceException(SourceFailureKind.INVALID_RESPONSE, "Ridomovies search data is missing.")
-        return entries.take(100).mapNotNull { entry ->
-            val item = entry.obj()
-            val slug = item.text("slug") ?: return@mapNotNull null
-            val title = item.text("title") ?: item.text("name") ?: return@mapNotNull null
-            val type = when (item.text("type")?.lowercase()) {
-                "tv", "show", "series" -> SourceMediaType.SHOW
-                "movie", "film" -> SourceMediaType.MOVIE
-                else -> query.type
-            }
-            val prefix = if (type == SourceMediaType.SHOW) "tv/" else "movie/"
-            val url = resolveUrl(page.url, "/$prefix$slug") ?: return@mapNotNull null
-            // Provider-controlled slugs must remain on the catalog host.
-            if (httpUrl(url)?.host != httpUrl(page.url)?.host) return@mapNotNull null
-            SourceTitle(SourceSite.RIDOMOVIES, item.text("id") ?: slug, title, type, url,
-                sourceYear(item.text("release_date") ?: item.text("year")),
-                (item.text("poster_path") ?: item.text("poster"))?.let { resolveUrl(page.url, it) },
-                item.text("imdb_id"), item.number("tmdb_id"))
-        }.distinctBy { it.pageUrl }
-    }
-
-    override suspend fun playbackPage(query: SourceQuery): ScraperPage {
-        val title = selectTitle(search(query), query)
-        val address = if (query.type == SourceMediaType.SHOW) {
-            val season = query.season ?: throw SourceException(SourceFailureKind.NO_RESULTS, "Select a season and episode.")
-            "${title.pageUrl.trimEnd('/')}/season-$season/episode-${query.episode}"
-        } else title.pageUrl
-        return http.get(address, config.ridomoviesOrigin)
-    }
-}
-
 internal class StreamingUnityScraper(private val http: ScraperHttpClient, private val config: ScraperConfig) : CatalogScraper {
     override suspend fun search(query: SourceQuery): List<SourceTitle> {
         val page = http.get(queryUrl(endpoint(config.streamingUnityOrigin, "en/search"), "q", query.title), config.streamingUnityOrigin)

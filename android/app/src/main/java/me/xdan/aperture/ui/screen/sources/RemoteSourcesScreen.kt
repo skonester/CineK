@@ -134,7 +134,7 @@ internal fun RemoteSourceOptions(
             if (onOpenWebPlayer != null && browserFallback(failure, state.request?.query) != null) {
                 OutlinedButton(onClick = { onOpenWebPlayer(failure.site) },
                     modifier = Modifier.testTag("provider-web-${failure.site.name}")) {
-                    Text(if (failure.site == SourceSite.RIDOMOVIES) "Open Ridomovies website" else "Play with Vidsrc web player")
+                    Text("Play with ${failure.site.displayName} web player")
                 }
             }
         }

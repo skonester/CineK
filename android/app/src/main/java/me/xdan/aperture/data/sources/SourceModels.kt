@@ -1,8 +1,7 @@
 package me.xdan.aperture.data.sources
 
 enum class SourceSite(val displayName: String) {
-    RIDOMOVIES("Ridomovies"), STREAMING_UNITY("StreamingUnity"),
-    VIDSRC("Vidsrc"), FILEMOON("FileMoon"), DOOD("Dood")
+    STREAMING_UNITY("StreamingUnity"), VIDSRC("Vidsrc"), FILEMOON("FileMoon"), DOOD("Dood")
 }
 
 enum class SourceMediaType { MOVIE, SHOW }
@@ -61,7 +60,6 @@ class SourceException(val kind: SourceFailureKind, message: String) : Exception(
 
 /** Origins are configurable because these services move. No account tokens or remote scripts are needed. */
 data class ScraperConfig(
-    val ridomoviesOrigin: String = "https://ridomovies.tv/",
     val streamingUnityOrigin: String = "https://streamingunity.fun/",
     val vidsrcOrigin: String = "https://vidsrc.to/",
     val vidsrcKeysUrl: String = "https://raw.githubusercontent.com/Ciarands/vidsrc-keys/main/keys.json",
@@ -71,7 +69,7 @@ data class ScraperConfig(
     init {
         require(providerTimeoutMs > 0)
         require(maxEmbedDepth in 1..8)
-        listOf(ridomoviesOrigin, streamingUnityOrigin, vidsrcOrigin, vidsrcKeysUrl).forEach {
+        listOf(streamingUnityOrigin, vidsrcOrigin, vidsrcKeysUrl).forEach {
             require(httpUrl(it) != null) { "Scraper endpoints must be HTTP(S) URLs." }
         }
     }

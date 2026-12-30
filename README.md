@@ -4,7 +4,7 @@
   <img src="icon.png" alt="CineK" width="128">
 </p>
 
-<p align="center"><strong>Movies, shows, streams, and live TV on Android phones and Android TV.</strong></p>
+<p align="center"><strong>Movies, shows, YouTube, streams, and live TV on Android phones and Android TV.</strong></p>
 
 <p align="center">
   <a href="https://github.com/skonester/CineK/releases"><img src="https://img.shields.io/badge/Download-Android%20APK-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Download CineK Android APK"></a>
@@ -16,7 +16,7 @@
   <a href="https://github.com/skonester/CineK/releases"><img src="https://img.shields.io/github/v/release/skonester/CineK?include_prereleases&label=latest%20build" alt="Latest Android build"></a>
 </p>
 
-CineK is a media player for **Android phones and Android TV**. One APK supports touch controls and TV remotes, with a library for your local movies and shows, online discovery, and live channels. Requires **Android 8.1 or newer (API 27+)**.
+CineK is a media player for **Android phones and Android TV**. One APK supports touch controls and TV remotes, with a library for your local movies and shows, online discovery, YouTube, and live channels. Requires **Android 8.1 or newer (API 27+)**.
 
 ## What the Android app does
 
@@ -38,9 +38,17 @@ CineK is a media player for **Android phones and Android TV**. One APK supports 
 - Select a movie or a show's season and episode to look up available streaming sources.
 - Refresh or switch sources, resume remote playback, and return to recent Discover titles.
 - Open Vidsrc's browser-based player inside CineK when its current embed cannot be resolved to a native stream.
-- Open the Ridomovies website inside CineK when it requires browser verification.
+- On Android TV, control that web player with the remote: the D-pad moves an on-screen pointer and OK clicks.
 
 Source availability depends on the provider. A title appearing in Discover does not guarantee a playable stream.
+
+### YouTube
+
+- Open **YouTube** from the left menu. Back returns to CineK.
+- Browse the home feed, Shorts, channels, playlists, and search. Signing in is optional.
+- Watch with a mini player, full screen, and background playback.
+- Download videos to `Downloads/CineK`.
+- Use a TV remote for playback, seeking, and menus.
 
 ### Open files and streams
 
@@ -52,7 +60,7 @@ Source availability depends on the provider. A title appearing in Discover does 
 ### Live TV
 
 - Add M3U playlists from a URL or local file.
-- Browse featured free playlist sources and channel categories.
+- Browse featured free playlist sources, including Samsung TV Plus for many countries, Roku, and Tubi, and channel categories. Some channels only play in their own country.
 - Favorite channels and categories, refresh playlists, and keep saved channel lists between launches.
 - Watch with CineK's player or send live channels to an installed **MX Player** or **VLC** Android app.
 - Configure the channel banner, on-screen clock, and confirmation before leaving live TV.
@@ -96,6 +104,7 @@ Published pre-release APKs are debug-signed test builds. Updating between CI bui
 
 - Music can be opened and played through **Open**, but does not have a music library view.
 - Playback from **Open** and **Live TV** stops when you leave CineK.
+- YouTube playback depends on YouTube's servers, which can limit or change access at any time.
 - Discover, online metadata, subtitle downloads, and network streams require an internet connection. Local playback remains available when metadata requests fail.
 - Provider web playback requires Android System WebView and uses the site's own controls. Native-player resume tracking and subtitle settings do not apply to web playback; provider verification or access restrictions can still prevent playback.
 
@@ -103,4 +112,4 @@ Published pre-release APKs are debug-signed test builds. Updating between CI bui
 
 For Android setup and build instructions, see the [Android development guide](android/README.md). The [architecture guide](architecture.md) describes the app's playback and storage.
 
-CineK is licensed under the [GNU General Public License v3.0](LICENSE.md) and includes adapted [Aperture](https://github.com/XDanfr/Aperture) source. See the [Android attribution](android/NOTICE.md) and [Aperture license](android/APERTURE-LICENSE).
+CineK is licensed under the [GNU General Public License v3.0](LICENSE.md) and includes adapted [Aperture](https://github.com/XDanfr/Aperture) source. The YouTube section is a modified version of [AeroTube](https://github.com/shelt33r/AeroTube), also GPL-3.0. For what CineK changed in both, see the [Android attribution](android/NOTICE.md) and [Aperture license](android/APERTURE-LICENSE).

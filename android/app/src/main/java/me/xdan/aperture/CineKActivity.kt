@@ -1,11 +1,12 @@
 /*
  * Adapted from MainActivity.kt in Aperture by XDanfr (https://github.com/XDanfr/Aperture), GPLv3.
- * Modified for CineK on 2026-09-29 and 2026-10-24:
+ * Modified for CineK on 2026-09-29, 2026-10-24 and 2026-12-30:
  * - Renamed the file; the class is still MainActivity.
  * - Removed the sponsor prompts, updater dialog and Aperture launch animation.
  * - Added a CineK splash screen and the HD artwork setting.
  * - Opens files and streams sent from other apps.
  * - Touch input counts as activity and dismisses ambient mode.
+ * - Returning to CineK counts as activity, so time spent in YouTube does not start ambient mode.
  * The rest is Aperture's. See android/NOTICE.md.
  */
 package me.xdan.aperture
@@ -166,6 +167,12 @@ class MainActivity : ComponentActivity() {
                 }
             } }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        lastInteractionTime = System.currentTimeMillis()
+        isAmbientActive = false
     }
 
     override fun onNewIntent(intent: Intent) {

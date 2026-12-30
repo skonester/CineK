@@ -3,6 +3,7 @@ package me.xdan.aperture.ui.screen.sources
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.http.SslError
+import android.view.KeyEvent
 import android.view.View
 import android.webkit.CookieManager
 import android.webkit.SslErrorHandler
@@ -15,10 +16,20 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
@@ -92,6 +103,12 @@ private fun ProviderWebPlayer(target: ProviderWebTarget, onBack: () -> Unit) {
     var host by remember { mutableStateOf<ProviderWebView?>(null) }
     var fullscreen by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    val television = remember(context) { isTelevision(context) }
+    // On a TV the page fills the screen; these buttons cover its top until the pointer is used.
+    var controls by remember { mutableStateOf(true) }
+    val backFocus = remember { FocusRequester() }
+    var focusControls by remember { mutableStateOf(false) }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -109,30 +126,37 @@ private fun ProviderWebPlayer(target: ProviderWebTarget, onBack: () -> Unit) {
         }
     }
     BackHandler {
-        if (host?.exitFullscreen() != true && host?.goBack() != true) onBack()
+        if (host?.exitFullscreen() != true) onBack()
     }
-    Column(Modifier.fillMaxSize()) {
-        if (!fullscreen) {
+    LaunchedEffect(focusControls) {
+        if (focusControls) { backFocus.requestFocus(); focusControls = false }
+    }
+    val header: @Composable (Modifier) -> Unit = { modifier ->
+        Column(modifier) {
             Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(onClick = onBack) { Text("Back to sources") }
+                OutlinedButton(onClick = onBack, modifier = Modifier.focusRequester(backFocus)) { Text("Back to sources") }
                 Text("${target.site.displayName} · ${target.title}", modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.titleMedium)
                 OutlinedButton(onClick = { error = null; host?.reload() }) { Text("Reload") }
             }
-            if (target.site == SourceSite.RIDOMOVIES) {
-                Text("Complete the site's verification if offered, then find this title on Ridomovies. The site may still refuse access.",
+            if (television) {
+                Text("Arrows move the pointer, OK clicks, and Play/Pause clicks the picture. Hold Up for these buttons.",
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
             }
             error?.let { Text(it, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                 color = MaterialTheme.colorScheme.error) }
         }
+    }
+    val player: @Composable (Modifier) -> Unit = { modifier ->
         AndroidView(
-            modifier = Modifier.fillMaxWidth().weight(1f),
+            modifier = modifier,
             factory = { context ->
                 val container = FrameLayout(context)
                 try {
-                    val player = ProviderWebView(context, target, { fullscreen = it }, { error = it })
+                    val player = ProviderWebView(context, target, { fullscreen = it }, { error = it; if (it != null) controls = true },
+                        television, onPointerUsed = { controls = false; error = null },
+                        onLeaveTop = { controls = true; focusControls = true })
                     host = player
                     container.addView(player, FrameLayout.LayoutParams(-1, -1))
                 } catch (_: RuntimeException) {
@@ -142,16 +166,35 @@ private fun ProviderWebPlayer(target: ProviderWebTarget, onBack: () -> Unit) {
             }
         )
     }
+    if (television) {
+        Box(Modifier.fillMaxSize()) {
+            player(Modifier.fillMaxSize())
+            if (controls && !fullscreen) header(Modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.8f)).onPreviewKeyEvent {
+                if (it.key != Key.DirectionDown) return@onPreviewKeyEvent false
+                if (it.type == KeyEventType.KeyDown) { controls = false; host?.focusPlayer() }
+                true
+            })
+        }
+    } else {
+        Column(Modifier.fillMaxSize()) {
+            if (!fullscreen) header(Modifier.fillMaxWidth())
+            player(Modifier.fillMaxWidth().weight(1f))
+        }
+    }
 }
 
 /** Owns only web content; it exposes no app JavaScript bridge or device file access. */
 internal class ProviderWebView(
     context: Context, private val target: ProviderWebTarget,
-    private val onFullscreen: (Boolean) -> Unit, private val onError: (String?) -> Unit
+    private val onFullscreen: (Boolean) -> Unit, private val onError: (String?) -> Unit,
+    television: Boolean = false, onPointerUsed: () -> Unit = {}, onLeaveTop: () -> Unit = {}
 ) : FrameLayout(context) {
     internal val web = WebView(context)
     private var customView: View? = null
     private var customCallback: WebChromeClient.CustomViewCallback? = null
+    /** Only TVs get a pointer; phones, tablets and mice already reach the page. */
+    internal val cursor: TvWebCursor? =
+        if (television) TvWebCursor(context, { customView ?: web }, onPointerUsed, onLeaveTop) else null
     private var stopped = false
     private var released = false
 
@@ -161,7 +204,8 @@ internal class ProviderWebView(
         web.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
-            mediaPlaybackRequiresUserGesture = true
+            // Choosing the web player with a remote is the gesture; the page cannot see it.
+            mediaPlaybackRequiresUserGesture = !television
             javaScriptCanOpenWindowsAutomatically = false
             setSupportMultipleWindows(true)
             allowFileAccess = false
@@ -198,6 +242,7 @@ internal class ProviderWebView(
                 customCallback = callback
                 web.visibility = View.INVISIBLE
                 addView(view, LayoutParams(-1, -1))
+                cursor?.bringToFront()
                 onFullscreen(true)
                 view.requestFocus()
             }
@@ -207,9 +252,21 @@ internal class ProviderWebView(
             override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: android.os.Message): Boolean = false
         }
         addView(web, LayoutParams(-1, -1))
+        cursor?.let { addView(it, LayoutParams(-1, -1)) }
         web.loadUrl(target.url)
         web.requestFocus()
     }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (cursor != null) post { focusPlayer() }
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean =
+        cursor?.handle(event) == true || super.dispatchKeyEvent(event)
+
+    /** The page needs view focus for the remote's keys to arrive here. */
+    fun focusPlayer() { if (!released) (customView ?: web).requestFocus() }
 
     fun exitFullscreen(): Boolean {
         val view = customView ?: return false
@@ -221,12 +278,6 @@ internal class ProviderWebView(
         onFullscreen(false)
         callback?.onCustomViewHidden()
         web.requestFocus()
-        return true
-    }
-
-    fun goBack(): Boolean {
-        if (target.site != SourceSite.RIDOMOVIES || !web.canGoBack()) return false
-        web.goBack()
         return true
     }
 
@@ -251,6 +302,7 @@ internal class ProviderWebView(
         stopPlayback()
         released = true
         keepScreenOn = false
+        cursor?.let { it.stop(); removeView(it) }
         removeView(web)
         web.destroy()
     }

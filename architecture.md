@@ -1,6 +1,6 @@
 # CineK Android architecture
 
-CineK is an Android media player for phones and Android TV. The application and its tests are in `android/app/`. Its Gradle project is in `android/`; the repository root supplies the Gradle wrapper and Android branding tooling.
+CineK is an Android media player for phones and Android TV. The application and its tests are in `android/app/`, and its YouTube section is the library module `android/youtube/`. Its Gradle project is in `android/`; the repository root supplies the Gradle wrapper and Android branding tooling.
 
 ## Application flow
 
@@ -21,6 +21,7 @@ MediaScanner / MediaRepository
 
 TMDB + source providers -> DiscoverRepository -> source picker -> Media3
 M3U sources ------------> LiveChannelRepository -------------> Media3
+YouTube ----------------> :youtube module (own activities) --> Media3
 ```
 
 Hilt provides database, network, repository, scraper, and player dependencies. Room stores local media, playback progress, and remote playback records. DataStore preferences hold user settings. Local playback remains available if remote metadata requests fail.
@@ -37,11 +38,17 @@ Hilt provides database, network, repository, scraper, and player dependencies. R
 
 The player supports D-pad and touch controls, track selection, subtitle appearance and timing, fit/stretch/zoom, resume, and ambient mode after inactivity. `HeaderAwareMediaSourceFactory` carries each stream's headers into its manifest and segment requests and adjusts HLS retry behavior for live channels.
 
+Provider web players run in a WebView. On Android TV, [`TvWebCursor.kt`](android/app/src/main/java/me/xdan/aperture/ui/screen/sources/TvWebCursor.kt) translates remote keys into pointer, click and scroll events for the page.
+
+## YouTube module
+
+The drawer's **YouTube** item starts the module's own `HomeActivity` through [`YouTubeRuntime.kt`](android/youtube/src/main/java/com/hhst/youtubelite/YouTubeRuntime.kt), which also sets up its dependencies when the app starts. It uses Koin and its own Room database and preferences, separate from CineK's Hilt graph and library. Back from its home returns to CineK. Files under `ui/tv` add remote keys and focus outlines.
+
 ## Configuration
 
 `android/tmdb-client.properties` supplies bundled TMDB application configuration. A nonblank `TMDB_API_KEY` in `android/local.properties` overrides it. `OPENSUBTITLES_API_KEY` is optional. Local properties also specify the machine's Android SDK path and are excluded from Git.
 
-The Android application ID is `com.sasami.cinek.experimental`. The internal `me.xdan.aperture` package preserves the adapted Aperture implementation's origin. License and attribution details are in [android/NOTICE.md](android/NOTICE.md).
+The Android application ID is `com.sasami.cinek.experimental`. The internal `me.xdan.aperture` and `com.hhst.youtubelite` packages preserve the origin of the adapted Aperture and AeroTube code. License and attribution details are in [android/NOTICE.md](android/NOTICE.md).
 
 ## Build and release
 

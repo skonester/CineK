@@ -128,9 +128,8 @@ class RemotePlaybackTest {
         val slow = CompletableDeferred<Unit>()
         val lookup = object : RemoteSourceLookup {
             override suspend fun find(query: SourceQuery, site: SourceSite): SourceResults {
-                if (site == SourceSite.RIDOMOVIES) slow.await()
-                return if (site == SourceSite.VIDSRC) SourceResults(emptyList(), listOf(SourceFailure(site, SourceFailureKind.UNSUPPORTED, "Unsupported")))
-                else SourceResults(listOf(stream(site)))
+                if (site == SourceSite.VIDSRC) slow.await()
+                return SourceResults(listOf(stream(site)))
             }
             override suspend fun resolve(site: SourceSite, embedUrl: String) = SourceResults(listOf(stream(site)))
         }
@@ -138,7 +137,7 @@ class RemotePlaybackTest {
         picker.open(request)
         waitFor { picker.state.value.options.isNotEmpty() }
         assertEquals(SourceSite.STREAMING_UNITY, picker.state.value.options.first().provider)
-        assertTrue(SourceSite.RIDOMOVIES in picker.state.value.loading)
+        assertTrue(SourceSite.VIDSRC in picker.state.value.loading)
         picker.clear()
         slow.complete(Unit); delay(30)
         assertTrue(picker.state.value.options.isEmpty())
@@ -146,6 +145,23 @@ class RemotePlaybackTest {
         waitFor { picker.state.value.options.isNotEmpty() }
         assertEquals("Different film", picker.state.value.request?.query?.title)
         assertEquals(1, picker.state.value.options.size)
+    }
+
+    @Test fun titlesLastPlayedFromARemovedSourceRefreshFromStreamingUnity() = runBlocking {
+        val media = repository.remember(request)
+        db.remoteMediaDao().selectProvider(media.contentId, "RIDOMOVIES", 1080)
+        val asked = mutableListOf<SourceSite>()
+        val lookup = object : RemoteSourceLookup {
+            override suspend fun find(query: SourceQuery, site: SourceSite): SourceResults {
+                asked += site; return SourceResults(listOf(stream(site)))
+            }
+            override suspend fun resolve(site: SourceSite, embedUrl: String) = error("Expected a title lookup")
+        }
+        val player = retain(RemotePlayerViewModel(repository, lookup))
+        player.load(media.contentId, null, false)
+        waitFor { !player.state.value.loading }
+        assertEquals(listOf(SourceSite.STREAMING_UNITY), asked)
+        assertNull(player.state.value.error)
     }
 
     @Test fun eachRequestedSiteCanPassThroughSelectionPlaybackAndRemoteProgress() = runBlocking {
